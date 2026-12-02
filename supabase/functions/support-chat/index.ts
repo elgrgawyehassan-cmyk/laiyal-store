@@ -64,8 +64,6 @@ Deno.serve(async (req) => {
     };
     const read = async () => { const { data } = await db.from("chat_messages").select("id,role,content").eq("session_id", sess!.id).order("id"); return data || []; };
 
-    if (b.action === "ping_gemini") { const m = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash"; const k = Deno.env.get("GEMINI_API_KEY"); if (!k) return J({ error: "no_key" }); const rr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": k }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Say OK" }] }] }) }); const tt = await rr.text(); return J({ status: rr.status, model: m, body: tt.slice(0, 300) }); }
-
     // List this customer's chats from the last 48 hours (customer-side history).
     if (b.action === "list") {
       if (!ck && !uid) return J({ sessions: [] });
@@ -112,10 +110,16 @@ Deno.serve(async (req) => {
     const hist = (await read()).slice(-14).map((m) => ({ role: m.role === "customer" ? "user" : "model", parts: [{ text: m.content }] }));
     const contents: any[] = hist; let reply = "";
     const system = "You are the customer support assistant of Laiyal, an Egyptian women\'s fashion brand (motto: Fashion for every you). Reply in the customer's language (Egyptian Arabic by default), short and friendly. Only state prices, stock, offers, shipping and order status that come from tool results; never invent them. Order status requires the order number AND phone from the customer. Payment is cash on delivery. Returns are handled by customer service: use request_human. If you cannot help or the customer asks for a person, ask for name and phone and call request_human.";
-    const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
+    const models = [...new Set([Deno.env.get("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview"].filter(Boolean))] as string[];
+    let model = models[0];
     for (let step = 0; step < 4; step++) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key! }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, tools: [{ functionDeclarations: TOOLS }] }) });
-      if (!r.ok) { const eb = await r.text(); console.log("gemini_error", r.status, model, eb.slice(0, 400)); reply = "في مشكلة مؤقتة عندنا. فريقنا هيتواصل معاك قريب."; break; }
+      let r: Response | null = null;
+      for (const m of models) {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key! }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, tools: [{ functionDeclarations: TOOLS }] }) });
+        if (r.ok) { model = m; break; }
+        const eb = await r.text(); console.log("gemini_error", r.status, m, eb.slice(0, 300)); r = null;
+      }
+      if (!r) { reply = "في مشكلة مؤقتة عندنا. فريقنا هيتواصل معاك قريب."; break; }
       const parts = (await r.json()).candidates?.[0]?.content?.parts || []; const calls = parts.filter((p: any) => p.functionCall);
       if (!calls.length) { reply = parts.map((p: any) => p.text || "").join("").trim(); break; }
       contents.push({ role: "model", parts });
