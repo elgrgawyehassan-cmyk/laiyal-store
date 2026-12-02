@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json(); let sess = b.session as { id: string; token: string } | null;
     if (sess) { const { data } = await db.from("chat_sessions").select("id,token,taken_over_by").eq("id", sess.id).maybeSingle(); if (!data || data.token !== sess.token) sess = null; }
-    if (!sess) { const { data } = await db.from("chat_sessions").insert({}).select("id,token").single(); sess = { id: data!.id, token: data!.token }; }
+    if (!sess) { const { data, error } = await db.from("chat_sessions").insert({}).select("id,token").single(); if (error || !data) return J({ error: "session_create_failed", detail: String(error && (error.message || error)) }, 500); sess = { id: data.id, token: data.token }; }
     const sessionRow = (await db.from("chat_sessions").select("taken_over_by").eq("id", sess.id).single()).data!;
     const read = async () => { const { data } = await db.from("chat_messages").select("id,role,content").eq("session_id", sess!.id).order("id"); return data || []; };
     if (b.action === "poll") return J({ session: sess, messages: await read() });

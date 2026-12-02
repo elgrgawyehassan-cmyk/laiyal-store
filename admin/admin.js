@@ -159,7 +159,7 @@
         const fill = () => { const mv = $('#cm', m).value, subs = all.filter((c) => c.parent_id === mv && c.active), keep = cs.value; let o = '<option value="">-</option>'; if (mv) { const mc = all.find((c) => c.id === mv); if (!subs.length) o += `<option value="${mv}">${esc(mc ? mc.name_ar : '')}</option>`; else o += `<option value="${mv}">${esc(mc.name_ar)} (عام)</option>` + subs.map((c) => `<option value="${c.id}">${esc(c.name_ar)}</option>`).join(''); }
           if (cur && cur.parent_id === mv && !subs.some((c) => c.id === cur.id) && !cur.active) o += `<option value="${cur.id}">${esc(cur.name_ar)} (معطل)</option>`; cs.innerHTML = o; cs.value = [...cs.options].some((x) => x.value === (p && p.category_id && keep === '' ? p.category_id : keep)) ? (p && p.category_id && keep === '' ? p.category_id : keep) : ''; };
         $('#cm', m).onchange = () => { cs.value = ''; fill(); }; fill(); if (p && p.category_id) cs.value = p.category_id; }
-      const sk0 = $('#f_sku', m); sk0.placeholder = 'يتولد تلقائياً'; sk0.parentElement.insertAdjacentHTML('beforeend', '<small class="mut" style="display:block;margin-top:4px">SKU هو كود داخلي للمنتج، مثل TZ-TSHIRT-BLK-M، بيساعدك في الجرد والبحث. سيبه فاضي وهيتولد تلقائياً لكل لون ومقاس.</small>');
+      const sk0 = $('#f_sku', m); sk0.placeholder = 'يتولد تلقائياً'; sk0.parentElement.insertAdjacentHTML('beforeend', '<small class="mut" style="display:block;margin-top:4px">SKU هو كود داخلي للمنتج، مثل LY-TSHIRT-BLK-M، بيساعدك في الجرد والبحث. سيبه فاضي وهيتولد تلقائياً لكل لون ومقاس.</small>');
       let trBusy = 0; [['name_ar', 'name_en'], ['desc_ar', 'desc_en'], ['features_ar', 'features_en']].forEach(([a, b]) => { const ea = $('#f_' + a, m), eb = $('#f_' + b, m); let touched = !!(p && p[b]), tm; eb.addEventListener('input', (e) => { if (e.isTrusted) touched = true; });
         ea.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(async () => { const t = ea.value.trim(); if (touched || !t) return; eb.placeholder = 'جاري الترجمة...'; let tx = ''; try { const ss = (await sb.auth.getSession()).data.session; const rr = await fetch(C.SUPABASE_URL + '/functions/v1/support-chat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ss.access_token }, body: JSON.stringify({ action: 'translate', text: t }) }); tx = (await rr.json()).text || ''; } catch (e) { console.warn('translate', e); } eb.placeholder = ''; if (tx && !touched) eb.value = tx; }, 800); }); });
       drawI(); drawV();
@@ -175,7 +175,7 @@
       const save = async () => {
         const v = readForm(F, m); if (!v.name_en) v.name_en = v.name_ar; if (!v.name_ar || v.price === null) return toast('اكتب اسم المنتج والسعر', true);
         if (v.old_price !== null && v.old_price !== undefined && v.old_price <= v.price) v.old_price = null;
-        if (!v.sku) v.sku = (p && p.sku) || 'TZ-' + ((v.name_en || '').toLowerCase().replace(/[^a-z0-9]+/g, '').toUpperCase().slice(0, 6) || 'PRD') + '-' + Math.floor(1000 + Math.random() * 9000); v.badges = $$('[data-b]:checked', m).map((x) => x.dataset.b); if (!v.slug) v.slug = (p && p.slug) || (slugify(v.name_en) || 'p') + '-' + Math.random().toString(36).slice(2, 6);
+        if (!v.sku) v.sku = (p && p.sku) || 'LY-' + ((v.name_en || '').toLowerCase().replace(/[^a-z0-9]+/g, '').toUpperCase().slice(0, 6) || 'PRD') + '-' + Math.floor(1000 + Math.random() * 9000); v.badges = $$('[data-b]:checked', m).map((x) => x.dataset.b); if (!v.slug) v.slug = (p && p.slug) || (slugify(v.name_en) || 'p') + '-' + Math.random().toString(36).slice(2, 6);
         const r = p ? await sb.from('products').update(v).eq('id', p.id).select().single() : await sb.from('products').insert(v).select().single(); if (r.error) return fail(r.error);
         const id = r.data.id; const keep = imgs.filter((i) => i.id).map((i) => i.id);
         if (p) { const del = p.product_images.filter((i) => !keep.includes(i.id)).map((i) => i.id); if (del.length) await sb.from('product_images').delete().in('id', del); }
@@ -576,12 +576,12 @@
   /* ---------- NEW ORDER ALERTS (badge + sound + browser notification) ---------- */
   function startAlerts() {
     if (!allowed('orders')) return;
-    let last = null, ctx = null; const snd = () => localStorage.getItem('tz_snd') !== '0';
+    let last = null, ctx = null; const snd = () => localStorage.getItem('ly_snd') !== '0';
     const unlock = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} };
     document.addEventListener('pointerdown', unlock, { once: false });
     const beep = () => { if (!snd()) return; unlock(); if (!ctx) return; [[880, 0], [1175, 0.18], [1568, 0.36]].forEach(([f, t]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.22); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.25); }); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); };
     const bell = document.createElement('button'); bell.id = 'bell'; bell.className = 'bell'; bell.type = 'button'; const paint = () => { bell.textContent = snd() ? '🔔' : '🔕'; bell.title = snd() ? 'صوت التنبيه شغال' : 'صوت التنبيه متوقف'; }; paint();
-    bell.onclick = () => { localStorage.setItem('tz_snd', snd() ? '0' : '1'); paint(); unlock(); if (snd()) { beep(); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } };
+    bell.onclick = () => { localStorage.setItem('ly_snd', snd() ? '0' : '1'); paint(); unlock(); if (snd()) { beep(); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } };
     const mt = document.querySelector('.mtop'); if (mt) mt.appendChild(bell); const sbn = document.querySelector('#sb h3'); if (sbn) sbn.appendChild(bell.cloneNode(true)).onclick = bell.onclick;
     const tick = async () => {
       const r = await sb.from('orders').select('order_no,customer_name,total,status').order('order_no', { ascending: false }).limit(15); if (r.error) return;
