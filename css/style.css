@@ -276,3 +276,4 @@ body:has(.cookie.open) .chat{bottom:210px}
 .ch-item{display:block;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
 .ch-item small{display:block;margin-bottom:2px}
 .ch-item:hover{background:var(--soft)}
+#aiBadge[hidden]{display:none}
