@@ -663,7 +663,7 @@ select g, 0, false from unnest(array['القاهرة','الجيزة','الإسك
 on conflict do nothing;
 
 insert into settings(key, value) values
- ('store', '{"name_ar":"ليال","name_en":"Laiyal","tagline_ar":"أزياء لكل نسخة منك","tagline_en":"Fashion for every you","email":"","whatsapp":"201132564430","facebook":"","instagram":"https://www.instagram.com/laiyal_fashion","currency_ar":"ج.م","currency_en":"EGP","low_stock_threshold":3,"announcement_ar":"","announcement_en":""}'),
+ ('store', '{"name_ar":"ليال","name_en":"Laiyal","tagline_ar":"أزياء لكل نسخة منك","tagline_en":"Fashion for every you","email":"","whatsapp":"201132564430","facebook":"https://www.facebook.com/share/1E93Ub51Df/","instagram":"https://www.instagram.com/laiyal_fashion","currency_ar":"ج.م","currency_en":"EGP","low_stock_threshold":3,"announcement_ar":"","announcement_en":""}'),
  ('theme', '{"accent":"#6f1328","dark":"#3a1f27","bg":"#f7e9e3","accent2":"#d9958f","font":"Noto Sans Arabic"}'),
  ('home', '{"hero":{"title_ar":"أزياء لكل نسخة منك","title_en":"Fashion for every you","sub_ar":"فساتين، عبايات، بلوزات وطرح مختارة بعناية","sub_en":"Dresses, abayas, blouses and hijabs, carefully picked","image":"https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/cover.jpg","btn_ar":"تسوق الآن","btn_en":"Shop now","link":"shop.html"},"sections":[{"id":"categories","on":true},{"id":"new","on":true},{"id":"best","on":true},{"id":"featured","on":true},{"id":"sale","on":true},{"id":"about","on":true},{"id":"social","on":true}],"about_ar":"ليال براند أزياء حريمي مصري. بنختار الخامات والتصميمات اللي تليق بكل نسخة منك.","about_en":"Laiyal is an Egyptian women''s fashion brand, made for every you."}'),
  ('meta', '{"pixel_enabled":false,"pixel_id":"","capi_enabled":false}'),

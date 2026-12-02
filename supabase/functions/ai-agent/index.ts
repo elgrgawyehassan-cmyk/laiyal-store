@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
       const r = await runTool(user, st.role, c.tool, c.args); return J({ actions: [{ ok: r.ok, text: r.text }], reply: r.ok ? "تم." : "فشل التنفيذ: " + r.text });
     }
     const key = Deno.env.get("GEMINI_API_KEY"); if (!key) return J({ error: "ai_not_configured" }, 503);
-    const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.0-flash";
+    const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
     const contents: any[] = (body.messages || []).slice(-20).map((m: any) => ({ role: m.role === "model" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 4000) }] }));
     const actions: any[] = []; let pending: any = null;
     const system = "You are the Laiyal store admin assistant. Reply in Egyptian Arabic, short. Use the tools for every real data or action; never invent orders, stock or results. Report only what tool results say, and say clearly when a tool failed. Never claim success without an ok result.";

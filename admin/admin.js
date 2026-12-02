@@ -633,7 +633,7 @@
     r.setProperty('--line', mx(bg, dark, 0.10)); r.setProperty('--soft', mx(bg, dark, 0.03)); r.setProperty('--mut', mx(bg, dark, 0.60));
     r.setProperty('--bg-rgb', rg(bg).join(',')); r.setProperty('--fg-rgb', rg(dark).join(','));
     if (th.font) {
-      if (!document.getElementById('tzfont')) { const l = document.createElement('link'); l.id = 'tzfont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(th.font).replace(/%20/g, '+') + ':wght@400;600;700;800&display=swap'; document.head.appendChild(l); }
+      if (!document.getElementById('lyfont')) { const l = document.createElement('link'); l.id = 'lyfont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(th.font).replace(/%20/g, '+') + ':wght@400;600;700;800&display=swap'; document.head.appendChild(l); }
       document.body.style.fontFamily = "'" + th.font + "','Cairo','Inter',system-ui,sans-serif";
     }
   }

@@ -157,7 +157,7 @@
     r.setProperty('--line', mx(bg, dark, 0.10)); r.setProperty('--soft', mx(bg, dark, 0.03)); r.setProperty('--mut', mx(bg, dark, 0.60));
     r.setProperty('--bg-rgb', rg(bg).join(',')); r.setProperty('--fg-rgb', rg(dark).join(','));
     if (th.font) {
-      if (!document.getElementById('tzfont')) { const l = document.createElement('link'); l.id = 'tzfont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(th.font).replace(/%20/g, '+') + ':wght@400;600;700;800&display=swap'; document.head.appendChild(l); }
+      if (!document.getElementById('lyfont')) { const l = document.createElement('link'); l.id = 'lyfont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(th.font).replace(/%20/g, '+') + ':wght@400;600;700;800&display=swap'; document.head.appendChild(l); }
       document.body.style.fontFamily = "'" + th.font + "','Cairo','Inter',system-ui,sans-serif";
     }
   }
@@ -426,18 +426,19 @@ footer.ft{background:#150a11;color:#c4a2a8;border-top:1px solid #2e1a24} .ft h4,
 .mbar{background:rgba(26,15,22,.88);border-color:#3a2230} .mbar a{color:#c4a2a8} .mbar a.on{background:var(--lime);color:#1a0f16}
 .trk .s i{background:#3a2230}
 img{transition:filter .3s}`;
-    var TG=`.tz-tg{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1;transition:transform .35s cubic-bezier(.19,1,.22,1),background .2s;flex:none;padding:0} .tz-tg:hover{transform:rotate(25deg) scale(1.08);background:var(--soft)} .tz-tg:active{transform:scale(.92)} @media(max-width:820px){.tz-tg{width:34px;height:34px;font-size:17px}}`;
+    var TG=`.ly-tg{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1;transition:transform .35s cubic-bezier(.19,1,.22,1),background .2s;flex:none;padding:0} .ly-tg:hover{transform:rotate(25deg) scale(1.08);background:var(--soft)} .ly-tg:active{transform:scale(.92)} @media(max-width:820px){.ly-tg{width:34px;height:34px;font-size:17px}}`;
+    var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>'; var SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
     var saved=null; try{saved=localStorage.getItem('ly_theme')}catch(e){}
     var mode=(saved==='day'||saved==='night')?saved:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');
-    var st=document.createElement('style'); st.id='tz-theme-style'; document.head.appendChild(st);
+    var st=document.createElement('style'); st.id='ly-theme-style'; document.head.appendChild(st);
     var tgs=document.createElement('style'); tgs.textContent=TG; document.head.appendChild(tgs);
     function apply(m){ mode=m; st.textContent=m==='night'?NIGHT:''; document.documentElement.setAttribute('data-theme',m);
-      var b=document.getElementById('tzTg'); if(b){ b.textContent=m==='night'?'\u2600\uFE0F':'\uD83C\uDF19'; b.setAttribute('aria-label',m==='night'?'\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0646\u0647\u0627\u0631\u064A':'\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A\u0644\u064A'); } }
+      var b=document.getElementById('lyTg'); if(b){ b.innerHTML=m==='night'?SUN:MOON; b.setAttribute('aria-label',m==='night'?'day mode':'night mode'); } }
     apply(mode);
     function mount(){
-      if(document.getElementById('tzTg')) return true;
+      if(document.getElementById('lyTg')) return true;
       var row=document.querySelector('header.hd .row'); if(!row) return false;
-      var b=document.createElement('button'); b.id='tzTg'; b.className='tz-tg'; b.type='button';
+      var b=document.createElement('button'); b.id='lyTg'; b.className='ly-tg'; b.type='button';
       b.onclick=function(){ var n=mode==='night'?'day':'night'; try{localStorage.setItem('ly_theme',n)}catch(e){} apply(n); };
       var sp=row.querySelector('.sp'); if(sp&&sp.nextSibling) row.insertBefore(b,sp.nextSibling); else row.appendChild(b);
       apply(mode); return true;
