@@ -447,3 +447,56 @@ img{transition:filter .3s}`;
     if(window.matchMedia){ try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){ var s=null; try{s=localStorage.getItem('ly_theme')}catch(x){} if(!s) apply(e.matches?'night':'day'); }); }catch(e){} }
   }catch(e){}
 })();
+
+/* ============ Laiyal pampering motion (sparkles, hearts, petals, gallery fade) ============ */
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function bits(x, y, cls, glyph, n, spread) {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span'); s.className = cls; s.textContent = glyph;
+      const a = (Math.PI * 2 * i) / n + Math.random() * .6;
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.setProperty('--dx', Math.cos(a) * spread * (0.6 + Math.random() * .6) + 'px');
+      s.style.setProperty('--dy', (Math.sin(a) * spread * (0.6 + Math.random() * .6) - 26) + 'px');
+      s.style.fontSize = 10 + Math.random() * 9 + 'px';
+      document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+    }
+  }
+  // hearts on wishlist add
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fav]'); if (!b) return;
+    setTimeout(() => { if (b.classList.contains('on')) { const r = b.getBoundingClientRect(); bits(r.left + r.width / 2, r.top + r.height / 2, 'hburst', '♥', 6, 46); } }, 30);
+  }, true);
+  // sparkles when something actually lands in the cart
+  let lastCount = null;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#add,#buy,#buy2'); if (!b) return;
+    lastCount = (window.LY && LY.cart) ? LY.cart.count() : null;
+    setTimeout(() => {
+      if (lastCount === null || !window.LY) return;
+      if (LY.cart.count() > lastCount) { const r = b.getBoundingClientRect(); bits(r.left + r.width / 2, r.top, 'spark', '✦', 9, 60); }
+      lastCount = null;
+    }, 350);
+  }, true);
+  // petals on the order-success screen
+  function petals() {
+    for (let i = 0; i < 22; i++) {
+      setTimeout(() => {
+        const s = document.createElement('span'); s.className = 'petal';
+        s.textContent = ['❀', '♥', '✿'][i % 3];
+        s.style.left = Math.random() * 100 + 'vw'; s.style.top = '-4vh';
+        s.style.setProperty('--drift', (Math.random() * 140 - 70) + 'px');
+        s.style.setProperty('--spin', (Math.random() * 500 - 250) + 'deg');
+        s.style.fontSize = 12 + Math.random() * 12 + 'px';
+        if (i % 4 === 0) s.style.color = '#6f1328';
+        document.body.appendChild(s); setTimeout(() => s.remove(), 3400);
+      }, i * 130);
+    }
+  }
+  const mo = new MutationObserver(() => {
+    const h = document.querySelector('h1');
+    if (h && h.textContent.indexOf('✓') === 0 && !document.body.dataset.petals) { document.body.dataset.petals = '1'; petals(); mo.disconnect(); }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(() => mo.disconnect(), 20000);
+})();

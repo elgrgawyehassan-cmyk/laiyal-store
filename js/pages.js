@@ -78,7 +78,8 @@
     <div class="sticky-buy"><b id="sb2">${LY.money(p.price)}</b><button class="btn red" id="buy2" ${oos ? 'disabled' : ''}>${t('buyNow')}</button></div>`;
     const sel = () => vs.find((v) => v.color === (col ?? v.color) && v.size === (siz ?? v.size) && (col || colors.length === 1) && (siz || sizes.length === 1));
     let curImgs = imgs; const curOld = () => { const v = sel(), c = cl.find((x) => x.name === col); return v && v.old_price !== null && v.old_price !== undefined ? +v.old_price : c && c.old !== undefined && c.old !== null ? c.old : p.old_price; }; const curPrice = () => { const v = sel(), c = cl.find((x) => x.name === col); return v && v.price !== null && v.price !== undefined ? +v.price : c ? c.price : +p.price; };
-    const setGal = (list) => { curImgs = list.length ? list : imgs; $('#mi').src = curImgs[0] || LY.cfg('LOGO'); $('.thumbs').innerHTML = curImgs.map((u, i) => `<img src="${esc(u)}" class="${i ? '' : 'on'}" data-i="${i}">`).join(''); LY.$$('.thumbs img').forEach((i) => (i.onclick = () => { $('#mi').src = i.src; LY.$$('.thumbs img').forEach((x) => x.classList.toggle('on', x === i)); })); };
+    const fadeSwap = (src) => { const mi = $('#mi'); mi.classList.add('fading'); setTimeout(() => { mi.src = src; mi.onload = () => mi.classList.remove('fading'); setTimeout(() => mi.classList.remove('fading'), 500); }, 170); };
+    const setGal = (list) => { curImgs = list.length ? list : imgs; fadeSwap(curImgs[0] || LY.cfg('LOGO')); $('.thumbs').innerHTML = curImgs.map((u, i) => `<img src="${esc(u)}" class="${i ? '' : 'on'}" data-i="${i}">`).join(''); LY.$$('.thumbs img').forEach((i) => (i.onclick = () => { fadeSwap(i.src); LY.$$('.thumbs img').forEach((x) => x.classList.toggle('on', x === i)); })); };
     const onCol = () => { const c = cl.find((x) => x.name === col); setGal(c ? c.imgs : []); };
     const refresh = () => {
       const pc = curPrice(), po = curOld(), dd = po && po > pc ? Math.round((1 - pc / po) * 100) : 0; $('#prr').innerHTML = `<b>${LY.money(pc)}</b>${dd ? `<s>${LY.money(po)}</s><span class="pill st-cancelled">-${dd}%</span>` : ''}`; $('#sb2').textContent = LY.money(pc); if ($('#cn')) $('#cn').textContent = col && col !== '-' ? col : '';
@@ -90,7 +91,7 @@
     };
     LY.$$('#oc button').forEach((b) => (b.onclick = () => { col = b.dataset.c; if (siz && sizes.length > 1 && !vs.some((v) => v.color === col && v.size === siz && v.n > 0)) siz = null; qty = 1; onCol(); refresh(); }));
     LY.$$('#os button').forEach((b) => (b.onclick = () => { siz = b.dataset.s; refresh(); }));
-    LY.$$('.thumbs img').forEach((i) => (i.onclick = () => { $('#mi').src = i.src; LY.$$('.thumbs img').forEach((x) => x.classList.toggle('on', x === i)); }));
+    LY.$$('.thumbs img').forEach((i) => (i.onclick = () => { fadeSwap(i.src); LY.$$('.thumbs img').forEach((x) => x.classList.toggle('on', x === i)); }));
     $('#qp').onclick = () => { const v = sel(); qty = Math.min(qty + 1, v ? Math.max(v.n, 1) : 99); refresh(); }; $('#qm').onclick = () => { qty = Math.max(1, qty - 1); refresh(); };
     const addNow = () => { const v = sel(); if (!v) { msg($('#pm'), t('pickOpts'), 'err'); return false; } if (v.n < qty) { msg($('#pm'), t('outStock'), 'err'); return false; } LY.cart.add({ variant_id: v.id, product_id: p.id, slug: p.slug, name_ar: p.name_ar, name_en: p.name_en, color: v.color, size: v.size, price: curPrice(), image: curImgs[0] || imgs[0] || '', qty, max: v.n }); LY.track('AddToCart', { product_id: p.id, value: curPrice() * qty, fb: { content_ids: [p.id], content_type: 'product', value: curPrice() * qty, currency: 'EGP' } }); return true; };
     $('#add').onclick = () => { if (addNow()) msg($('#pm'), t('added'), 'ok'); };

@@ -240,3 +240,31 @@ body:has(.cookie.open) .chat{bottom:210px}
   .off-pop{left:auto;right:68px;top:52%;bottom:auto;transform:translateY(-50%) scale(.94);width:min(260px,calc(100vw - 90px))}
   .off-pop.on{transform:translateY(-50%) scale(1)}
 }
+
+
+/* ============ Laiyal pampering motion layer ============ */
+.btn{position:relative;overflow:hidden}
+.btn:not(.o)::before{content:"";position:absolute;top:0;bottom:0;width:40%;inset-inline-start:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);transition:inset-inline-start .6s ease;pointer-events:none}
+.btn:not(.o):hover::before{inset-inline-start:120%}
+.fav{transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s}
+.fav:active{transform:scale(1.4)}
+.fav.on{animation:favpop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes favpop{0%{transform:scale(.4)}55%{transform:scale(1.5)}100%{transform:scale(1)}}
+.gal .main img{transition:opacity .35s ease,transform .35s ease}
+.gal .main img.fading{opacity:0;transform:scale(.985)}
+.hburst,.spark,.petal{position:fixed;pointer-events:none;z-index:9999;font-size:14px;line-height:1;will-change:transform,opacity}
+.hburst{animation:burst .7s ease-out forwards;color:#b4566a}
+.spark{animation:sparkfly .85s ease-out forwards;color:#d9958f}
+.petal{animation:petalfall 3.2s ease-in forwards;color:#d9958f}
+@keyframes burst{0%{transform:translate(0,0) scale(.5);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}}
+@keyframes sparkfly{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(160deg);opacity:0}}
+@keyframes petalfall{0%{transform:translateY(-6vh) translateX(0) rotate(0deg);opacity:0}8%{opacity:1}100%{transform:translateY(105vh) translateX(var(--drift)) rotate(var(--spin));opacity:0}}
+.catc{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.catc:hover{transform:translateY(-5px)}
+.skl{position:relative;overflow:hidden;background:var(--soft);border-radius:var(--r)}
+.skl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.hero>*{animation:heroIn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes heroIn{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+.ticker,.mq{will-change:transform}
+@media (prefers-reduced-motion:reduce){.hburst,.spark,.petal,.skl::after{display:none!important}.hero>*{animation:none}}
