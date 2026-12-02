@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <circle cx="120" cy="120" r="112" fill="none" stroke="#6f1328" stroke-width="4" opacity=".9"/>
+  <circle cx="120" cy="120" r="96" fill="none" stroke="#6f1328" stroke-width="1.6" opacity=".9"/>
+  <defs><path id="tp" d="M120,38 a82,82 0 1,1 -0.01,0" fill="none"/></defs>
+  <text font-family="Arial" font-size="15" letter-spacing="4" fill="#6f1328"><textPath href="#tp">LAIYAL • FASHION FOR EVERY YOU • LAIYAL •</textPath></text>
+  <text x="120" y="112" text-anchor="middle" font-family="Arial" font-size="42" font-weight="bold" fill="#6f1328">ليال</text>
+  <text x="120" y="140" text-anchor="middle" font-family="Arial" font-size="16" letter-spacing="6" fill="#6f1328">LAIYAL</text>
+</svg>
