@@ -118,3 +118,26 @@ insert into stock(variant_id,warehouse_id,qty)
 select v.id, (select id from warehouses order by priority limit 1), 6
 from product_variants v where v.product_id in ('00000000-0000-4000-8000-0000000000d1','00000000-0000-4000-8000-0000000000d2','00000000-0000-4000-8000-0000000000d3','00000000-0000-4000-8000-0000000000d4','00000000-0000-4000-8000-0000000000d5','00000000-0000-4000-8000-0000000000d6')
 on conflict (variant_id,warehouse_id) do nothing;
+
+-- per-color demo photos
+insert into product_images(product_id,url,is_main,sort,color) values
+('00000000-0000-4000-8000-0000000000d1','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/dress.jpg',false,10,'عنابي'),
+('00000000-0000-4000-8000-0000000000d1','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/dress-beige.jpg',false,11,'بيج'),
+('00000000-0000-4000-8000-0000000000d1','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/dress-charcoal.jpg',false,12,'فحمي'),
+('00000000-0000-4000-8000-0000000000d2','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/abaya.jpg',false,13,'أسود'),
+('00000000-0000-4000-8000-0000000000d2','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/abaya-brown.jpg',false,14,'بني'),
+('00000000-0000-4000-8000-0000000000d2','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/abaya-burgundy.jpg',false,15,'عنابي'),
+('00000000-0000-4000-8000-0000000000d3','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/blouse.jpg',false,16,'وردي'),
+('00000000-0000-4000-8000-0000000000d3','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/blouse-beige.jpg',false,17,'بيج'),
+('00000000-0000-4000-8000-0000000000d3','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/blouse-mint.jpg',false,18,'نعناعي'),
+('00000000-0000-4000-8000-0000000000d4','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/hijab.jpg',false,19,'وردي'),
+('00000000-0000-4000-8000-0000000000d4','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/hijab-black.jpg',false,20,'أسود'),
+('00000000-0000-4000-8000-0000000000d4','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/hijab-beige.jpg',false,21,'بيج'),
+('00000000-0000-4000-8000-0000000000d4','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/hijab-burgundy.jpg',false,22,'عنابي'),
+('00000000-0000-4000-8000-0000000000d5','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/floral.jpg',false,23,'زيتي'),
+('00000000-0000-4000-8000-0000000000d5','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/floral-burgundy.jpg',false,24,'عنابي'),
+('00000000-0000-4000-8000-0000000000d5','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/floral-pink.jpg',false,25,'وردي'),
+('00000000-0000-4000-8000-0000000000d6','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/set.jpg',false,26,'بيج'),
+('00000000-0000-4000-8000-0000000000d6','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/set-charcoal.jpg',false,27,'فحمي'),
+('00000000-0000-4000-8000-0000000000d6','https://elgrgawyehassan-cmyk.github.io/laiyal-store/assets/demo/colors/set-camel.jpg',false,28,'كاميل')
+on conflict do nothing;
