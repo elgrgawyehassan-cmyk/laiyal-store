@@ -96,3 +96,8 @@ body.adm::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none
 
 .admcr{padding:14px 12px;text-align:center;font-size:12px;font-weight:700;opacity:.7;color:var(--lime)}
 .sb h3 img{background:var(--bg)}
+
+/* chat v2: grouped customers */
+.cb .l .cg{font-weight:400}
+.cb .l .cs{padding-inline-start:22px;background:var(--bg)}
+.cb .l .cs.on{background:var(--soft)}

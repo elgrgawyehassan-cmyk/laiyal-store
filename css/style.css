@@ -268,3 +268,11 @@ body:has(.cookie.open) .chat{bottom:210px}
 @keyframes heroIn{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
 .ticker,.mq{will-change:transform}
 @media (prefers-reduced-motion:reduce){.hburst,.spark,.petal,.skl::after{display:none!important}.hero>*{animation:none}}
+
+/* chat v2: unread badge, header buttons, history list */
+#aiBtn{position:relative}
+#aiBadge{position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:99px;background:#e0245e;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.chat .h .hbtns{display:flex;gap:2px;align-items:center}
+.ch-item{display:block;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.ch-item small{display:block;margin-bottom:2px}
+.ch-item:hover{background:var(--soft)}

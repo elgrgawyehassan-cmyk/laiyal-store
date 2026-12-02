@@ -654,7 +654,8 @@ select * from (values
   ('hijab','طرح وحجاب','Hijabs',4,true),
   ('sets','أطقم','Sets',5,true),
   ('kids','أطفال','Kids',6,false),
-  ('accessories','اكسسوارات','Accessories',7,false)) v(slug,a,b,c,d)
+  ('accessories','اكسسوارات','Accessories',7,false),
+  ('underwear','ملابس داخلية','Underwear',8,true)) v(slug,a,b,c,d)
 where not exists (select 1 from categories);
 
 -- Shipping per governorate: prices start at 0 and INACTIVE. The owner sets real prices in the panel (no invented prices).

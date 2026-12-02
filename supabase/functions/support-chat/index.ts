@@ -1,5 +1,8 @@
 // Customer support chat. Public endpoint. The bot has only safe tools:
 // product search (real price + availability), order status (needs matching order number AND phone), log a human support request.
+// Chat v2: customer identity = device key (ck) and/or account id (uid). A customer can start a "new chat" anytime.
+// Customer-side history expires 48h after the session was created (poll returns expired:true, send starts a fresh session).
+// Admin side keeps every session permanently.
 // Env: GEMINI_API_KEY (optional; without it the chat saves messages and tells the customer staff will reply).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -7,6 +10,8 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: cors });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const clean = (s: string) => String(s || "").replace(/[%,()*]/g, " ").trim().slice(0, 60);
+const EXPIRY_MS = 48 * 3600 * 1000;
+const expired = (row: any) => Date.now() - new Date(row.created_at).getTime() > EXPIRY_MS;
 
 const TOOLS = [
   { name: "search_products", description: "Search active products by name/category text. Returns real price, old price and availability.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } },
@@ -35,6 +40,7 @@ async function tool(name: string, a: any, sessionId: string) {
     const phone = String(a.phone || "").replace(/[^\d+]/g, "");
     if (phone.length < 10) return { result: "phone number looks invalid, ask again" };
     const { error } = await db.from("support_requests").insert({ session_id: sessionId, name: clean(a.name), phone, note: String(a.note || "").slice(0, 500) });
+    if (!error) await db.from("chat_sessions").update({ customer_label: clean(a.name) + " · " + phone }).eq("id", sessionId);
     return error ? { result: "failed to log the request" } : { result: "logged. Tell the customer a team member will contact them on WhatsApp within 24 hours." };
   }
   return { result: "unknown tool" };
@@ -43,25 +49,65 @@ async function tool(name: string, a: any, sessionId: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const b = await req.json(); let sess = b.session as { id: string; token: string } | null;
-    if (sess) { const { data } = await db.from("chat_sessions").select("id,token,taken_over_by").eq("id", sess.id).maybeSingle(); if (!data || data.token !== sess.token) sess = null; }
-    if (!sess) { const { data, error } = await db.from("chat_sessions").insert({}).select("id,token").single(); if (error || !data) return J({ error: "session_create_failed", detail: String(error && (error.message || error)) }, 500); sess = { id: data.id, token: data.token }; }
-    const sessionRow = (await db.from("chat_sessions").select("taken_over_by").eq("id", sess.id).single()).data!;
+    const b = await req.json();
+    const ck = String(b.ck || "").replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64) || null;
+    const uid = /^[0-9a-f-]{36}$/i.test(String(b.uid || "")) ? String(b.uid) : null;
+    let sess = b.session as { id: string; token: string } | null;
+    let row: any = null;
+    if (sess) { const { data } = await db.from("chat_sessions").select("*").eq("id", sess.id).maybeSingle(); if (data && data.token === sess.token) row = data; else sess = null; }
+
+    const create = async () => {
+      const { data, error } = await db.from("chat_sessions").insert({ customer_key: ck, user_id: uid }).select("id,token").single();
+      if (error || !data) throw new Error("session_create_failed: " + String(error && (error.message || error)));
+      sess = { id: data.id, token: data.token }; row = null;
+      return sess;
+    };
     const read = async () => { const { data } = await db.from("chat_messages").select("id,role,content").eq("session_id", sess!.id).order("id"); return data || []; };
-    if (b.action === "poll") return J({ session: sess, messages: await read() });
+
     if (b.action === "ping_gemini") { const m = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash"; const k = Deno.env.get("GEMINI_API_KEY"); if (!k) return J({ error: "no_key" }); const rr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": k }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Say OK" }] }] }) }); const tt = await rr.text(); return J({ status: rr.status, model: m, body: tt.slice(0, 300) }); }
+
+    // List this customer's chats from the last 48 hours (customer-side history).
+    if (b.action === "list") {
+      if (!ck && !uid) return J({ sessions: [] });
+      const since = new Date(Date.now() - EXPIRY_MS).toISOString();
+      let q = db.from("chat_sessions").select("id,token,created_at,last_message_at,customer_label").gte("created_at", since).order("created_at", { ascending: false }).limit(20);
+      q = ck && uid ? q.or(`customer_key.eq.${ck},user_id.eq.${uid}`) : ck ? q.eq("customer_key", ck) : q.eq("user_id", uid!);
+      const { data } = await q;
+      const out = [];
+      for (const s of data || []) {
+        const { data: m } = await db.from("chat_messages").select("content").eq("session_id", s.id).order("id").limit(1);
+        out.push({ session: { id: s.id, token: s.token }, created_at: s.created_at, last_message_at: s.last_message_at, label: s.customer_label, preview: (m && m[0] ? m[0].content : "").slice(0, 80) });
+      }
+      return J({ sessions: out });
+    }
+
+    if (b.action === "new") { await create(); return J({ session: sess, messages: [], fresh: true }); }
+
+    if (b.action === "poll") {
+      if (row && expired(row)) return J({ expired: true });
+      if (!sess) await create();
+      return J({ session: sess, messages: await read() });
+    }
+
     if (b.action !== "send") return J({ error: "bad_action" }, 400);
 
-    const text = String(b.text || "").trim().slice(0, 1000); if (!text) return J({ session: sess, messages: await read() });
-    await db.from("chat_messages").insert({ session_id: sess.id, role: "customer", content: text });
-    await db.from("chat_sessions").update({ last_message_at: new Date().toISOString() }).eq("id", sess.id);
-    if (sessionRow.taken_over_by) return J({ session: sess, messages: await read() });   // admin took over: stay silent
+    let fresh = false;
+    if (!sess || (row && expired(row))) { await create(); fresh = true; }
+    else if ((ck && !row.customer_key) || (uid && !row.user_id)) {
+      await db.from("chat_sessions").update({ customer_key: row.customer_key || ck, user_id: row.user_id || uid }).eq("id", sess!.id);
+    }
+
+    const text = String(b.text || "").trim().slice(0, 1000); if (!text) return J({ session: sess, fresh, messages: await read() });
+    await db.from("chat_messages").insert({ session_id: sess!.id, role: "customer", content: text });
+    await db.from("chat_sessions").update({ last_message_at: new Date().toISOString() }).eq("id", sess!.id);
+    const taken = (await db.from("chat_sessions").select("taken_over_by").eq("id", sess!.id).single()).data!;
+    if (taken.taken_over_by) return J({ session: sess, fresh, messages: await read() });   // admin took over: stay silent
 
     const { data: sett } = await db.from("settings").select("value").eq("key", "automation").maybeSingle(); const au = sett?.value || {};
     const key = Deno.env.get("GEMINI_API_KEY"); const off = au.automation_enabled === false || au.support_bot_enabled === false || !key;
     if (off) {
-      await db.from("chat_messages").insert({ session_id: sess.id, role: "ai", content: "استلمنا رسالتك وفريقنا هيرد عليك في أقرب وقت. ممكن كمان تتواصل معنا على واتساب." });
-      return J({ session: sess, messages: await read() });
+      await db.from("chat_messages").insert({ session_id: sess!.id, role: "ai", content: "استلمنا رسالتك وفريقنا هيرد عليك في أقرب وقت. ممكن كمان تتواصل معنا على واتساب." });
+      return J({ session: sess, fresh, messages: await read() });
     }
     const hist = (await read()).slice(-14).map((m) => ({ role: m.role === "customer" ? "user" : "model", parts: [{ text: m.content }] }));
     const contents: any[] = hist; let reply = "";
@@ -76,8 +122,8 @@ Deno.serve(async (req) => {
       contents.push({ role: "user", parts: await Promise.all(calls.map(async (c: any) => ({ functionResponse: { name: c.functionCall.name, response: { data: await tool(c.functionCall.name, c.functionCall.args || {}, sess!.id) } } }))) });
     }
     // re-check takeover: an admin may have joined while the model was thinking
-    const again = (await db.from("chat_sessions").select("taken_over_by").eq("id", sess.id).single()).data!;
-    if (reply && !again.taken_over_by) await db.from("chat_messages").insert({ session_id: sess.id, role: "ai", content: reply });
-    return J({ session: sess, messages: await read() });
+    const again = (await db.from("chat_sessions").select("taken_over_by").eq("id", sess!.id).single()).data!;
+    if (reply && !again.taken_over_by) await db.from("chat_messages").insert({ session_id: sess!.id, role: "ai", content: reply });
+    return J({ session: sess, fresh, messages: await read() });
   } catch (e) { return J({ error: String((e as any).message || e) }, 500); }
 });

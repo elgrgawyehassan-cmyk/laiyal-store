@@ -478,10 +478,25 @@
   /* ---------- CHATS (live view, silent take over) ---------- */
   let chan = null;
   V.chats = async (view) => {
-    const [ss, sr] = await Promise.all([sb.from('chat_sessions').select('*').order('last_message_at', { ascending: false }).limit(100), sb.from('support_requests').select('*').order('created_at', { ascending: false }).limit(50)]); if (ss.error) return fail(ss.error);
-    view.innerHTML = `<div class="tt"><h1>خدمة العملاء والمحادثات</h1></div><div class="cb"><div class="l" id="cl"></div><div class="r"><div class="b" id="cm"><p class="mut c">اختار محادثة</p></div><div class="bar2" id="cbar"></div></div></div><div class="pnl mt"><h3>طلبات التواصل مع موظف</h3>${tbl(['الوقت', 'الاسم', 'الهاتف', 'ملاحظة', 'الحالة'], (sr.data || []).map((x) => [dt(x.created_at), x.name, x.phone, x.note, x.status]))}</div>`;
-    let cur = null; const list = ss.data;
-    const drawL = () => { $('#cl').innerHTML = list.map((s) => `<div data-s="${s.id}" class="${cur === s.id ? 'on' : ''}">${esc(s.customer_label || 'زائر ' + s.id.slice(0, 4))} ${s.taken_over_by ? '<span class="pill">مستلمة</span>' : ''}<br><small class="mut">${dt(s.last_message_at)}</small></div>`).join('') || '<p class="mut c">لا توجد محادثات</p>'; $$('[data-s]').forEach((d) => (d.onclick = () => openS(d.dataset.s))); };
+    const [ss, sr] = await Promise.all([sb.from('chat_sessions').select('*').order('created_at', { ascending: false }).limit(500), sb.from('support_requests').select('*').order('created_at', { ascending: false }).limit(50)]); if (ss.error) return fail(ss.error);
+    view.innerHTML = `<div class="tt"><h1>خدمة العملاء والمحادثات</h1></div><div class="msg">كل المحادثات محفوظة هنا بشكل دائم ومجمّعة حسب العميل (بالتاريخ والساعة). العميل نفسه يشوف آخر 48 ساعة بس من جهته.</div><div class="cb"><div class="l" id="cl"></div><div class="r"><div class="b" id="cm"><p class="mut c">اختار محادثة</p></div><div class="bar2" id="cbar"></div></div></div><div class="pnl mt"><h3>طلبات التواصل مع موظف</h3>${tbl(['الوقت', 'الاسم', 'الهاتف', 'ملاحظة', 'الحالة'], (sr.data || []).map((x) => [dt(x.created_at), x.name, x.phone, x.note, x.status]))}</div>`;
+    let cur = null, openG = null; const list = ss.data;
+    const groups = {}, order = [];
+    list.forEach((s) => {
+      const k = s.user_id ? 'u:' + s.user_id : s.customer_key ? 'k:' + s.customer_key : 'a:' + s.id;
+      if (!groups[k]) { groups[k] = { key: k, label: null, registered: !!s.user_id, sessions: [], last: s.last_message_at }; order.push(k); }
+      const g = groups[k]; g.sessions.push(s); if (s.customer_label) g.label = s.customer_label; if (s.last_message_at > g.last) g.last = s.last_message_at;
+    });
+    order.sort((a, b) => (groups[a].last < groups[b].last ? 1 : -1));
+    const drawL = () => {
+      $('#cl').innerHTML = order.map((k) => {
+        const g = groups[k]; const nm = g.label || (g.registered ? 'عميل مسجّل' : 'زائر ' + g.key.slice(2, 8));
+        return `<div data-g="${k}" class="cg ${openG === k ? 'on' : ''}"><b>${esc(nm)}</b> <small class="mut">(${g.sessions.length} ${g.sessions.length === 1 ? 'محادثة' : 'محادثات'})</small><br><small class="mut">${dt(g.last)}</small></div>` +
+          (openG === k ? g.sessions.map((s) => `<div data-s="${s.id}" class="cs ${cur === s.id ? 'on' : ''}">${s.taken_over_by ? '<span class="pill">مستلمة</span> ' : ''}${dt(s.created_at)}<br><small class="mut">آخر رسالة: ${dt(s.last_message_at)}</small></div>`).join('') : '');
+      }).join('') || '<p class="mut c">لا توجد محادثات</p>';
+      $$('[data-g]').forEach((d) => (d.onclick = () => { openG = openG === d.dataset.g ? null : d.dataset.g; drawL(); }));
+      $$('[data-s]').forEach((d) => (d.onclick = () => openS(d.dataset.s)));
+    };
     async function openS(id) { cur = id; drawL(); const s = list.find((x) => x.id === id); const m = await sb.from('chat_messages').select('*').eq('session_id', id).order('id'); const L = { customer: 'العميل', ai: 'AI', admin: 'موظف' };
       $('#cm').innerHTML = (m.data || []).map((x) => `<div class="m ${x.role}"><small>${L[x.role]}</small><br>${esc(x.content)}</div>`).join(''); $('#cm').scrollTop = 1e6;
       const mine = s.taken_over_by === me.id;
