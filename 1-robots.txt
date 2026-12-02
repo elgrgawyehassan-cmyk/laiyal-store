@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /invoice.html
+Disallow: /account.html
+Disallow: /checkout.html
+Disallow: /cart.html
+# Site address:
+Sitemap: https://elgrgawyehassan-cmyk.github.io/laiyal-store/sitemap.xml
