@@ -62,7 +62,7 @@
     const rel = (await LY.products({ cats: p.category_id ? [p.category_id] : undefined, sort: 'best' })).filter((x) => x.id !== p.id).slice(0, 4);
     const stars = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
     const oos = p.status !== 'active';
-    $('#app').innerHTML = `<div class="wrap ${lp ? 'lp' : ''}"><div class="pd"><div class="gal"><div class="main">${d ? `<span class="disc">-${d}%</span>` : ''}<img id="mi" src="${esc(imgs[0] || LY.cfg('LOGO'))}" alt="${esc(name)}"></div><div class="thumbs">${imgs.map((u, i) => `<img src="${esc(u)}" class="${i ? '' : 'on'}" data-i="${i}">`).join('')}</div></div>
+    $('#app').innerHTML = `<div class="wrap ${lp ? 'lp' : ''}"><div class="pd"><div class="gal"><div class="main">${d ? `<span class="disc">\u200e-${d}%</span>` : ''}<img id="mi" src="${esc(imgs[0] || LY.cfg('LOGO'))}" alt="${esc(name)}"></div><div class="thumbs">${imgs.map((u, i) => `<img src="${esc(u)}" class="${i ? '' : 'on'}" data-i="${i}">`).join('')}</div></div>
     <div><h1 style="margin:0">${esc(name)}</h1><p class="mut">${p.sku ? 'SKU: ' + esc(p.sku) : ''} ${avg ? `<span class="stars">${stars(avg)}</span> ${avg} (${rs.length})` : ''}</p>
     <div class="pr" id="prr" style="font-size:22px"><b>${LY.money(p.price)}</b>${d ? `<s>${LY.money(p.old_price)}</s><span class="pill st-cancelled">-${d}%</span>` : ''}</div>
     <p>${esc(desc || '')}</p>
